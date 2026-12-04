@@ -84,6 +84,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash .github/breaking-updates/scripts/breaking-update-guard.sh complete
 
+      - name: Trigger Worker deploy
+        if: steps.sync.outcome == 'success' && steps.sync.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-worker.yml --repo "${{ github.repository }}" --ref main
+
       - name: Sync failure guidance
         if: failure() && steps.sync.outcome == 'failure'
         run: |
